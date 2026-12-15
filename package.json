@@ -10,6 +10,8 @@
     "test:prod": "cross-env ENV=prod playwright test",
     "test:chromium": "playwright test --project=chromium",
     "test:headed": "playwright test --project=chromium --headed --workers=1",
+    "test:exam": "cross-env ENV=stage playwright test tests/exam --project=chromium",
+    "test:exam:headed": "cross-env ENV=stage playwright test tests/exam --project=chromium --headed --workers=1",
     "allure:generate": "node scripts/allure.js generate",
     "allure:open": "node scripts/allure.js open",
     "test:stage:report": "npm run test:stage & npm run allure:generate"
