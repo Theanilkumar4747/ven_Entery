@@ -1,39 +1,31 @@
 {
-  "name": "playweb",
+  "name": "oms_automation",
   "version": "1.0.0",
-  "description": "For browser E2E testing",
+  "description": "OMS Portal UI automation - Playwright, Page Object Model, Allure",
   "main": "index.js",
   "scripts": {
-    "test-firefox": "test",
-    "test-firefox": "npx playwright test --project firefox --headed",
-    "test-firefox-headless": "npx playwright test --project firefox",
-    "test-chrome": "npx playwright test --headed",
-    "test-chrome-headless": "npx playwright test --project \"Google Chrome\"",
-    "test-edge": "npx playwright test --project \"Microsoft Edge\" --headed",
-    "test-edge-headless": "npx playwright test --project \"Microsoft Edge\"",
-    "test-chromium": "npx playwright test --project chromium --headed",
-    "test-chromium-headless": "npx playwright test --project chromium",
-    "test-webkit": "npx playwright test --project webkit --headed",
-    "test-webkit-headless": "npx playwright test --project webkit",
-    "debug-ui": "npx playwright test --project \"Google Chrome\" --ui"
+    "test": "playwright test",
+    "test:dev": "cross-env ENV=dev playwright test",
+    "test:stage": "cross-env ENV=stage playwright test",
+    "test:prod": "cross-env ENV=prod playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "test:headed": "playwright test --project=chromium --headed --workers=1",
+    "allure:generate": "node scripts/allure.js generate",
+    "allure:open": "node scripts/allure.js open",
+    "test:stage:report": "npm run test:stage & npm run allure:generate"
   },
-  "keywords": [
-    "Playwright",
-    "Web",
-    "E2E"
-  ],
-  "author": "Abhishek",
+  "keywords": [],
+  "author": "",
   "license": "ISC",
+  "type": "commonjs",
   "devDependencies": {
-    "@eslint/js": "^9.31.0",
-    "@playwright/test": "^1.54.1",
-    "@types/node": "^20.11.5",
-    "eslint": "^9.31.0",
-    "globals": "^16.3.0",
-    "typescript-eslint": "^8.38.0"
-  },
-  "dependencies": {
-    "dotenv": "^16.3.2",
-    "playwright": "^1.43.0"
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "allure": "^3.33.0",
+    "allure-playwright": "^3.16.0",
+    "cross-env": "^10.1.0",
+    "csv-parse": "^7.0.3",
+    "csv-stringify": "^6.9.0",
+    "dotenv": "^18.0.10"
   }
 }
