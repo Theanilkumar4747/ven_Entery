@@ -10,7 +10,11 @@ const SHIFT_CSV = path.join(TESTDATA_DIR, 'Exam_shifts.csv');
 
 /** Reads the CSV into an array of row objects. Headers and values are trimmed. */
 function readCsv(file = USER_CSV) {
-  const text = fs.readFileSync(file, 'utf8');
+  const buf = fs.readFileSync(file);
+  // Excel on Windows often saves CSV as ANSI (Windows-1252), not UTF-8: "·" then reads as "\uFFFD".
+  // Fall back to latin1 (same bytes as Windows-1252 for these characters) when UTF-8 decoding fails.
+  let text = buf.toString('utf8');
+  if (text.includes('\uFFFD')) text = buf.toString('latin1');
   const rows = parse(text, {
     bom: true,
     columns: (header) => header.map((h) => h.trim()),
@@ -44,7 +48,8 @@ function userForRole(role, file = USER_CSV) {
  * Exams for data-driven create-exam tests, each with its shifts from Exam_shifts.csv.
  * Exam_shifts.csv: ExamSrNo, ShiftDate (date or ALL), ShiftTag, StartTime, EndTime.
  * Rows with Run = N are skipped (column optional).
- * Optional upload columns: UploadClient, BusinessDate, CandidateFile, PhotoFile (file names in tests/Testdata).
+ * Optional columns: CreateExam (Y/N), UploadClient, UploadExam, BusinessDate,
+ * CandidateFile, PhotoFile (file names in tests/Testdata).
  */
 function readExams(examFile = EXAM_CSV, shiftFile = SHIFT_CSV) {
   const shifts = fs.existsSync(shiftFile) ? readCsv(shiftFile).rows : [];
@@ -59,7 +64,9 @@ function readExams(examFile = EXAM_CSV, shiftFile = SHIFT_CSV) {
       startDate: r.StartDate,
       endDate: r.EndDate,
       // Upload Data after the exam is created (leave CandidateFile empty to skip the upload)
-      uploadClient: r.UploadClient,
+      createExam: !/^n/i.test(r.CreateExam || 'Y'), // N = skip creating, only upload into UploadExam
+      uploadClient: r.UploadClient, // Client to pick on Upload Data (empty = client of the exam created)
+      uploadExam: r.UploadExam, // Exam name/code to pick on Upload Data (empty = the exam created)
       businessDate: r.BusinessDate,
       candidateFile: r.CandidateFile ? path.resolve(TESTDATA_DIR, r.CandidateFile) : '',
       photoFile: r.PhotoFile ? path.resolve(TESTDATA_DIR, r.PhotoFile) : '',
