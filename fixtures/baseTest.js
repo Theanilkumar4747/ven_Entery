@@ -5,6 +5,8 @@ const { LoginPage } = require('../pages/LoginPage');
 const { DashboardPage } = require('../pages/DashboardPage');
 const { CreateExamPage } = require('../pages/CreateExamPage');
 const { DateShiftsPage } = require('../pages/DateShiftsPage');
+const { ReviewLaunchPage } = require('../pages/ReviewLaunchPage');
+const { UploadDataPage } = require('../pages/UploadDataPage');
 const { userForRole } = require('../utils/csvHelper');
 const { dateStamp, timeStamp } = require('../utils/dateHelper');
 
@@ -17,6 +19,8 @@ const test = base.test.extend({
   dashboardPage: async ({ page }, use) => use(new DashboardPage(page)),
   createExamPage: async ({ page }, use) => use(new CreateExamPage(page)),
   dateShiftsPage: async ({ page }, use) => use(new DateShiftsPage(page)),
+  reviewLaunchPage: async ({ page }, use) => use(new ReviewLaunchPage(page)),
+  uploadDataPage: async ({ page }, use) => use(new UploadDataPage(page)),
 
   /** Logs in as the Admin user from User_login.csv and lands on the admin dashboard. */
   adminSession: async ({ loginPage, dashboardPage }, use) => {

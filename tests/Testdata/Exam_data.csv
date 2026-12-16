@@ -1,3 +1,4 @@
-Sr.No,Run,ExamBody,ExamName,ExamCode,AcademicYear,StartDate,EndDate,Status,Date
-1,Y,Vensysco tech ,Annual Civil Service Eligibility,ACSE101,2025-26,15/12/26,02/01/27,,
-2,Y,Vensysco tech ,Staff Selection Combined Graduate,SSC101,2025-26,15/12/26,02/01/27,,
+Sr.No,Run,ExamBody,ExamName,ExamCode,AcademicYear,StartDate,EndDate,UploadClient,BusinessDate,CandidateFile,PhotoFile,Status,Date
+1,Y,Vensysco tech ,Annual Civil Service Eligibility {uid},ACSE{uid},2026-27,TODAY+1,TODAY+15,VTL_TEAM · venTeam ,"16-12-2026
+",Candidates_failed_120_updated1.xlsx,Candidates_failed_120_photos_signatures.zip,,
+2,N,,Staff Selection Combined Graduate {uid},SSC{uid},,TODAY+14,TODAY+14,,,,,,

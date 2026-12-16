@@ -1,4 +1,4 @@
-const { toDDMMYYYY, toISODate, parseTime } = require('../utils/dateHelper');
+const { toDDMMYYYY, toISODate, parseTime, resolveDate } = require('../utils/dateHelper');
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -175,21 +175,72 @@ class BasePage {
     return 0;
   }
 
-  /** Fills a date field (native type=date or a DD/MM/YYYY text/picker input). */
-  async fillDate(control, date) {
-    const type = (await control.getAttribute('type')) || 'text';
-    if (type === 'date') {
-      await control.fill(toISODate(date));
-      return;
+  /** Value of a date box as DD/MM/YYYY ('' if empty or unreadable). */
+  async dateValue(control) {
+    const raw = (await control.inputValue().catch(() => '')).trim();
+    if (!raw) return '';
+    try {
+      return toDDMMYYYY(resolveDate(raw));
+    } catch {
+      return raw;
     }
-    await control.click();
-    await control.fill('');
-    await control.pressSequentially(toDDMMYYYY(date), { delay: 20 });
-    await control.press('Enter').catch(() => {});
-    await this.page.keyboard.press('Escape').catch(() => {}); // close any open calendar
   }
 
-  /** Fills a time field (native type=time takes 24h; text pickers get "hh:mm AM/PM" unless they look 24h). */
+  /**
+   * Fills a date field (native type=date or a DD/MM/YYYY text/picker input) and checks the result.
+   * Enter is NOT pressed: many pickers select their highlighted day on Enter (for End Date that is
+   * usually the Start Date), which overwrote the typed date. Tab commits the typed value instead.
+   * If the box still doesn't show the date, it retries with digits only (masked inputs) and
+   * finally sets the value directly.
+   */
+  async fillDate(control, date) {
+    const want = toDDMMYYYY(date);
+    const type = (await control.getAttribute('type')) || 'text';
+
+    const attempts =
+      type === 'date'
+        ? [async () => control.fill(toISODate(date))]
+        : [
+            async () => {
+              await control.click();
+              await control.selectText().catch(() => {});
+              await control.press('Backspace');
+              await control.pressSequentially(want, { delay: 30 });
+            },
+            async () => {
+              await control.click();
+              await control.selectText().catch(() => {});
+              await control.press('Backspace');
+              await control.pressSequentially(want.replace(/\D/g, ''), { delay: 30 }); // masked input
+            },
+            async () => {
+              // last resort: React/Vue-safe direct value set + events
+              await control.evaluate((el, v) => {
+                const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+                setter.call(el, v);
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+                el.dispatchEvent(new Event('change', { bubbles: true }));
+                el.dispatchEvent(new Event('blur', { bubbles: true }));
+              }, want);
+            },
+          ];
+
+    let got = '';
+    for (const attempt of attempts) {
+      await attempt();
+      await control.press('Tab').catch(() => {}); // commit without letting the picker choose a day
+      await this.page.keyboard.press('Escape').catch(() => {}); // close any calendar that opened
+      await this.page.waitForTimeout(300);
+      got = await this.dateValue(control);
+      if (got === want) return;
+    }
+    throw new Error(`Date field shows "${got}" but should be ${want}. Field: ${await this.describe(control)}`);
+  }
+
+  /**
+   * Fills a time field. Native type=time takes 24h "HH:mm".
+   * Text/picker inputs get 24h too, unless their placeholder or current value shows AM/PM.
+   */
   async fillTime(control, value) {
     const { h24, h12 } = parseTime(value);
     const type = (await control.getAttribute('type')) || 'text';
@@ -197,8 +248,8 @@ class BasePage {
       await control.fill(h24);
       return;
     }
-    const placeholder = ((await control.getAttribute('placeholder')) || '').toLowerCase();
-    const text = /am|pm|hh:mm a|aa/.test(placeholder) ? h12 : /hh:mm/.test(placeholder) ? h24 : h12;
+    const hint = `${(await control.getAttribute('placeholder')) || ''} ${await control.inputValue().catch(() => '')}`;
+    const text = /\b(am|pm)\b|hh:mm\s*a/i.test(hint) ? h12 : h24;
     await control.click();
     await control.fill('');
     await control.pressSequentially(text, { delay: 20 });
