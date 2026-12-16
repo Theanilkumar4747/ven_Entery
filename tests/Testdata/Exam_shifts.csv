@@ -1,6 +1,5 @@
-ExamSrNo,ShiftNo,ShiftDate,ShiftName,StartTime,EndTime
-1,1,TODAY+7,Morning,09:00,12:00
-1,2,TODAY+7,Afternoon,14:00,17:00
-1,3,TODAY+8,Morning,09:00,12:00
-1,4,TODAY+9,Morning,09:00,12:00
-2,1,TODAY+14,Morning,10:00 AM,01:00 PM
+ExamSrNo,ShiftDate,ShiftTag,StartTime,EndTime
+1,ALL,Morning Shift,09:00,20:00
+1,TODAY+8,Morning Shift,09:00,12:00
+1,TODAY+8,Afternoon Shift,14:00,17:00
+1,TODAY+8,Evening Shift,18:00,20:00

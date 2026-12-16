@@ -42,7 +42,9 @@ function userForRole(role, file = USER_CSV) {
 
 /**
  * Exams for data-driven create-exam tests, each with its shifts from Exam_shifts.csv.
+ * Exam_shifts.csv: ExamSrNo, ShiftDate (date or ALL), ShiftTag, StartTime, EndTime.
  * Rows with Run = N are skipped (column optional).
+ * Optional upload columns: UploadClient, BusinessDate, CandidateFile, PhotoFile (file names in tests/Testdata).
  */
 function readExams(examFile = EXAM_CSV, shiftFile = SHIFT_CSV) {
   const shifts = fs.existsSync(shiftFile) ? readCsv(shiftFile).rows : [];
@@ -56,11 +58,16 @@ function readExams(examFile = EXAM_CSV, shiftFile = SHIFT_CSV) {
       academicYear: r.AcademicYear,
       startDate: r.StartDate,
       endDate: r.EndDate,
+      // Upload Data after the exam is created (leave CandidateFile empty to skip the upload)
+      uploadClient: r.UploadClient,
+      businessDate: r.BusinessDate,
+      candidateFile: r.CandidateFile ? path.resolve(TESTDATA_DIR, r.CandidateFile) : '',
+      photoFile: r.PhotoFile ? path.resolve(TESTDATA_DIR, r.PhotoFile) : '',
       shifts: shifts
         .filter((s) => s.ExamSrNo === r['Sr.No'])
         .map((s) => ({
           shiftDate: s.ShiftDate,
-          shiftName: s.ShiftName,
+          shiftTag: s.ShiftTag || s.ShiftName, // ShiftName accepted for older CSVs
           startTime: s.StartTime,
           endTime: s.EndTime,
         })),

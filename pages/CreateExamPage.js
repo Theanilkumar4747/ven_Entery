@@ -1,6 +1,6 @@
 const { expect } = require('@playwright/test');
 const { BasePage } = require('./BasePage');
-const { resolveDate } = require('../utils/dateHelper');
+const { resolveDate, toDDMMYYYY, toISODate: toISO } = require('../utils/dateHelper');
 
 /** Step 1 of the Create Exam wizard: /admin/exam-management/create-exam */
 class CreateExamPage extends BasePage {
@@ -61,8 +61,19 @@ class CreateExamPage extends BasePage {
     await this.fillText(this.examName, exam.examName);
     await this.fillText(this.examCode, exam.examCode);
     const academicYear = await this.chooseOption(this.academicYear, exam.academicYear);
-    await this.fillDate(this.startDate, resolveDate(exam.startDate));
-    await this.fillDate(this.endDate, resolveDate(exam.endDate));
+    const start = resolveDate(exam.startDate);
+    const end = resolveDate(exam.endDate);
+    if (end < start) throw new Error(`Exam_data.csv row ${exam.srNo}: EndDate ${toDDMMYYYY(end)} is before StartDate ${toDDMMYYYY(start)}`);
+
+    await this.fillDate(this.startDate, start);
+    await this.fillDate(this.endDate, end);
+
+    // Some forms reset End Date when Start Date changes - check both again and refill if needed.
+    await this.page.waitForTimeout(500);
+    if ((await this.dateValue(this.startDate)) !== toDDMMYYYY(start)) await this.fillDate(this.startDate, start);
+    if ((await this.dateValue(this.endDate)) !== toDDMMYYYY(end)) await this.fillDate(this.endDate, end);
+    await expect(this.startDate, 'Start Date').toHaveValue(new RegExp(`${toDDMMYYYY(start)}|${toISO(start)}`));
+    await expect(this.endDate, 'End Date').toHaveValue(new RegExp(`${toDDMMYYYY(end)}|${toISO(end)}`));
 
     return { examBody, clientId, academicYear };
   }
