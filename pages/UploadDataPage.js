@@ -28,6 +28,9 @@ class UploadDataPage extends BasePage {
       .filter({ visible: true })
       .first();
 
+
+      
+
     this.photosSection = page
       .getByText(/^\s*Candidate photos/i)
       .first()
