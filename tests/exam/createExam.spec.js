@@ -1,7 +1,7 @@
 const allure = require('allure-js-commons');
 const { test, expect } = require('../../fixtures/baseTest');
 const { readExams } = require('../../utils/csvHelper');
-const { uniqueSuffix } = require('../../utils/dateHelper');
+const { uniqueSuffix, resolveDate } = require('../../utils/dateHelper');
 
 const exams = readExams();
 
@@ -43,7 +43,7 @@ test.describe('Exam Management - Create Exam', () => {
     await expect(page).toHaveURL(/create-exam/);
     await expect(createExamPage.heading).toBeVisible();
     await createExamPage.verifyStepStatus('Exam Details', /In Progress/i);
-    await expect(dateShiftsPage.addShiftButton, 'did not move to Date & Shifts').toBeHidden();
+    await expect(dateShiftsPage.examinationDateLabel, 'did not move to Date & Shifts').toHaveCount(0);
   });
 
   test.describe('Create exam from CSV (Exam_data.csv + Exam_shifts.csv)', () => {
@@ -55,15 +55,15 @@ test.describe('Exam Management - Create Exam', () => {
 
     for (const exam of exams) {
       test(
-        `[${exam.srNo}] Create exam "${exam.examName}" with ${exam.shifts.length} shift(s)`,
+        `[${exam.srNo}] Create exam "${exam.examName}" with shifts on every date`,
         {
           annotation: [
             { type: 'srNo', description: exam.srNo },
             { type: 'dataFile', description: 'Exam_data.csv' },
           ],
         },
-        async ({ createExamPage, dateShiftsPage, browserName }) => {
-          test.setTimeout(120_000);
+        async ({ createExamPage, dateShiftsPage, reviewLaunchPage, uploadDataPage, browserName }, testInfo) => {
+          test.setTimeout(exam.candidateFile ? 600_000 : 180_000);
 
           const uid = `${uniqueSuffix()}${browserName[0].toUpperCase()}`;
           const data = { ...exam, examName: withUid(exam.examName, uid), examCode: withUid(exam.examCode, uid) };
@@ -71,7 +71,6 @@ test.describe('Exam Management - Create Exam', () => {
           await allure.story('Create exam with shifts');
           await allure.parameter('Exam Name', data.examName);
           await allure.parameter('Exam Code', data.examCode);
-          await allure.parameter('Shifts', String(data.shifts.length));
 
           // ---- Step 1: Exam Details ----
           const chosen = await test.step('Fill Exam Details', () => createExamPage.fillExamDetails(data));
@@ -82,22 +81,57 @@ test.describe('Exam Management - Create Exam', () => {
           await test.step('Save & Continue to Date & Shifts', async () => {
             await createExamPage.saveAndContinue();
             await dateShiftsPage.verifyLoaded();
+            await createExamPage.verifyStepStatus('Exam Details', /Completed/i);
             await createExamPage.verifyStepStatus('Date & Shifts', /In Progress/i);
           });
 
-          // ---- Step 2: Date & Shifts ----
+          // ---- Step 2: Date & Shifts - every date card gets Shift Tag + Start/End time ----
           expect(data.shifts.length, `Exam_shifts.csv has rows for ExamSrNo ${exam.srNo}`).toBeGreaterThan(0);
-          await test.step(`Add ${data.shifts.length} shift(s)`, () => dateShiftsPage.addShifts(data.shifts));
+          const filled = await test.step('Set shifts for every examination date', () =>
+            dateShiftsPage.fillAllDates(data.shifts, resolveDate(data.startDate), resolveDate(data.endDate), (title, fn) =>
+              test.step(title, fn),
+            ),
+          );
+          await allure.parameter('Dates', filled.map((f) => `${f.date} (${f.shifts})`).join(', '));
+          expect(filled.length, 'at least one examination date card').toBeGreaterThan(0);
 
           await test.step('Save & Continue to Review & Launch', async () => {
             await dateShiftsPage.saveAndContinue();
+            await createExamPage.verifyStepStatus('Date & Shifts', /Completed/i);
             await createExamPage.verifyStepStatus('Review & Launch', /In Progress/i);
           });
 
+          // ---- Step 3: Review & Launch - create the exam ----
           await test.step('Review shows the exam that was entered', async () => {
-            await expect(createExamPage.page.getByText(data.examCode).first()).toBeVisible();
-            await expect(createExamPage.page.getByText(data.examName).first()).toBeVisible();
+            await reviewLaunchPage.verifyShows(data.examCode);
+            await reviewLaunchPage.verifyShows(data.examName);
           });
+
+          await test.step('Create exam', () => reviewLaunchPage.createExam());
+
+          // ---- Step 4: Upload Data into the exam just created ----
+          if (!exam.candidateFile) return; // CandidateFile empty in Exam_data.csv = no upload
+          await test.step('Open Upload Data', () => uploadDataPage.open());
+          const up = await test.step('Upload candidates into the new exam', () =>
+            uploadDataPage.uploadCandidates(
+              {
+                clientCandidates: [exam.uploadClient, chosen.clientId, chosen.examBody],
+                examName: data.examName,
+                examCode: data.examCode,
+                examStartDate: resolveDate(data.startDate),
+                businessDate: exam.businessDate ? resolveDate(exam.businessDate) : undefined,
+                photoFile: exam.photoFile,
+                candidateFile: exam.candidateFile,
+                invalidRowsDir: testInfo.outputPath('invalid-rows'),
+              },
+              (title, fn) => test.step(title, fn),
+            ),
+          );
+          await allure.parameter('Upload client', up.client);
+          await allure.parameter('Upload exam', up.exam);
+          await allure.parameter('Rows (valid / total)', `${up.validRows} / ${up.totalRows}`);
+          if (up.invalidRowsFile) await testInfo.attach('invalid-rows', { path: up.invalidRowsFile, contentType: 'text/csv' });
+          console.log(`[upload] ${data.examCode}: imported ${up.validRows} of ${up.totalRows} rows | history: ${up.historyRow}`);
         },
       );
     }
