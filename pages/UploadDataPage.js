@@ -10,6 +10,39 @@ const { BasePage, escapeRe } = require('./BasePage');
  *  3. Candidate file (CSV/TSV/XLS/XLSX) -> column mapping -> "Continue to review"
  *  4. Review -> "Import Valid Only (N)" (or "Import All" when every row is valid)
  */
+/**
+ * Text for tolerant matching: lower case, every run of non letters/digits -> one space.
+ * "VTL_TEAM · venTeam", "VTL_TEAM - venTeam" and "vtl team venteam" all become "vtl team venteam",
+ * and a character that got garbled in the CSV ("VTL_TEAM \uFFFD venTeam") still matches.
+ */
+const loose = (t) =>
+  String(t || '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+
+/**
+ * Best option for any of the wanted values. Tiers (first tier with a hit wins):
+ *   1. option contains the value exactly (case-sensitive)  2. loose-equal  3. loose-contains
+ * Within a tier the first option is taken unless lastWins (newest exam at the end).
+ */
+function pickOption(texts, wanted, { lastWins = false } = {}) {
+  const list = texts
+    .map((raw) => ({ raw: raw.replace(/\s+/g, ' ').trim() }))
+    .map((o) => ({ ...o, l: loose(o.raw) }))
+    .filter((o) => o.l && !/^select\b/.test(o.l));
+  const pick = (arr) => (arr.length ? arr[lastWins ? arr.length - 1 : 0].raw : null);
+  for (const w of wanted.filter(Boolean).map(String)) {
+    const lw = loose(w);
+    const hit =
+      pick(list.filter((o) => o.raw.includes(w.trim()))) ||
+      (lw && pick(list.filter((o) => o.l === lw))) ||
+      (lw && pick(list.filter((o) => o.l.includes(lw))));
+    if (hit) return hit;
+  }
+  return null;
+}
+
 class UploadDataPage extends BasePage {
   static PATH = '/admin/exam-management/uploadData';
 
@@ -63,7 +96,6 @@ class UploadDataPage extends BasePage {
   async chooseOptionContaining(control, candidates, what, timeout = 30_000) {
     const wanted = candidates.filter(Boolean).map(String);
     if (!wanted.length) throw new Error(`No value to pick for ${what}`);
-    const re = new RegExp(wanted.map(escapeRe).join('|'), 'i');
     await control.waitFor({ state: 'visible', timeout: 20_000 }).catch(async () => {
       const selects = await this.page.locator('select').evaluateAll((els) =>
         els.map((e) => `[${[...e.options].slice(0, 3).map((o) => o.text.trim()).join(' / ')}]`),
@@ -75,14 +107,10 @@ class UploadDataPage extends BasePage {
     if (tag === 'select') {
       let label = null;
       await expect
-        .poll(
-          async () => {
-            const texts = await control.locator('option').allInnerTexts();
-            label = texts.map((t) => t.trim()).find((t) => re.test(t)) || null;
-            return label;
-          },
-          { message: `${what} option matching [${wanted.join(' | ')}]`, timeout },
-        )
+        .poll(async () => (label = pickOption(await control.locator('option').allInnerTexts(), wanted)), {
+          message: `${what} option matching [${wanted.join(' | ')}]`,
+          timeout,
+        })
         .not.toBeNull()
         .catch(async () => {
           const texts = (await control.locator('option').allInnerTexts()).map((t) => t.trim());
@@ -118,17 +146,7 @@ class UploadDataPage extends BasePage {
    * If several match (same name from older runs), the LAST one is taken - lists usually add new exams at the end.
    */
   static pickExamOption(texts, name, code) {
-    const norm = (t) => t.replace(/\s+/g, ' ').trim().toLowerCase();
-    const n = norm(name || '');
-    const c = norm(code || '');
-    const list = texts.map((t) => ({ raw: t, t: norm(t) })).filter((o) => o.t && !/^[-—\s]*select\b/.test(o.t));
-    const last = (arr) => (arr.length ? arr[arr.length - 1].raw : null);
-    return (
-      (c && last(list.filter((o) => o.t.includes(c)))) ||
-      (n && last(list.filter((o) => o.t === n))) ||
-      (n && last(list.filter((o) => o.t.includes(n)))) ||
-      null
-    );
+    return pickOption(texts, [code, name], { lastWins: true });
   }
 
   /** Current Exam option texts ([] for a custom dropdown). */
@@ -300,4 +318,4 @@ class UploadDataPage extends BasePage {
   }
 }
 
-module.exports = { UploadDataPage };
+module.exports = { UploadDataPage, pickOption, loose };
