@@ -1,42 +1,24 @@
-import PlayWrightControls from '../Helpers/PlayWrightControls';
+import { expect, type Page } from '@playwright/test';
 import { testConfig } from '../config/test.config';
+import AdminListPage from './AdminListPage';
 
-class DashBoardPage extends PlayWrightControls {
+class DashBoardPage extends AdminListPage {
+  constructor(page: Page) {
+    super(page, /^Search by Exam/);
+  }
 
-    DashBoardPageElement = {
+  async verifyDashboardPage(): Promise<void> {
+    await this.page.waitForURL(testConfig.app.dashboardURL, { waitUntil: 'domcontentloaded' });
+    await expect(this.page.getByRole('heading', { name: 'Examinations Status & Schedule' })).toBeVisible();
+    // The header cells are not exposed with the columnheader role.
+    await expect(this.page.locator('th', { hasText: 'Exam Name' })).toBeVisible();
+  }
 
-           selectLang: `//div[@class="current-language"]`,
-           selectenglang:`//span[@class='flag-name' and normalize-space(text())='en']`,
+  async verifySummaryCards(): Promise<void> {
+    for (const label of ['Total Exams', 'Total Operators', 'Total Candidates', 'Total Centers']) {
+      await expect(this.page.getByText(label, { exact: true })).toBeVisible();
     }
-    constructor(page) {
-        super(page)
-        if (!page) {
-            throw new Error('Playwright driver is not configured');
-        }
-        this.page = page;
-    }
-
-    async clickCountryflag() {
-        console.log('clicking on Country flag Image');
-      await this.page.waitForURL(testConfig.app.dashboardURL, { waitUntil: 'load' });
-        await this.page.waitForSelector(this.DashBoardPageElement.selectLang);
-        await this.singleClick(this.DashBoardPageElement.selectLang);
-    }
-
-     async selectLanguage(){
-     console.log ('Select Language');
-     await this.singleClick(this.DashBoardPageElement.selectenglang)
-     }
-
-    async verifyDashboardPage():Promise<boolean> {
-        console.log('Verifying user is on Dashboard page');
-        await this.page.waitForLoadState("networkidle")
-        await this.page.waitForURL(testConfig.app.dashboardURL, { waitUntil: 'load' });
-        return true;
-    }
-
-
-
+  }
 }
 
 export default DashBoardPage;
