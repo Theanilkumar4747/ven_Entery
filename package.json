@@ -1,9 +1,10 @@
 {
-  "name": "playweb",
+  "name": "oms_automation",
   "version": "1.0.0",
-  "description": "For browser E2E testing",
+  "description": "OMS Portal UI automation - Playwright, Page Object Model, Allure",
   "main": "index.js",
   "scripts": {
+<<<<<<< HEAD
     "test": "npx playwright test",
     "test-firefox": "npx playwright test -c playwright.browsers.config.ts --project firefox --headed",
     "test-firefox-headless": "playwright test -c playwright.browsers.config.ts --project firefox",
@@ -26,8 +27,26 @@
     "E2E"
   ],
   "author": "Anil Kumar",
+=======
+    "test": "playwright test",
+    "test:dev": "cross-env ENV=dev playwright test",
+    "test:stage": "cross-env ENV=stage playwright test",
+    "test:prod": "cross-env ENV=prod playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "test:headed": "playwright test --project=chromium --headed --workers=1",
+    "test:exam": "cross-env ENV=stage playwright test tests/exam --project=chromium",
+    "test:exam:headed": "cross-env ENV=stage playwright test tests/exam --project=chromium --headed --workers=1",
+    "allure:generate": "node scripts/allure.js generate",
+    "allure:open": "node scripts/allure.js open",
+    "test:stage:report": "npm run test:stage & npm run allure:generate"
+  },
+  "keywords": [],
+  "author": "",
+>>>>>>> 7bef714ca739eb0124a4fddadbe68a744cf80f79
   "license": "ISC",
+  "type": "commonjs",
   "devDependencies": {
+<<<<<<< HEAD
     "@eslint/js": "^9.31.0",
     "@playwright/test": "^1.54.1",
     "@types/node": "^20.11.5",
@@ -40,5 +59,15 @@
   "dependencies": {
     "dotenv": "^16.3.2",
     "playwright": "^1.43.0"
+=======
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "allure": "^3.33.0",
+    "allure-playwright": "^3.16.0",
+    "cross-env": "^10.1.0",
+    "csv-parse": "^7.0.3",
+    "csv-stringify": "^6.9.0",
+    "dotenv": "^18.0.10"
+>>>>>>> 7bef714ca739eb0124a4fddadbe68a744cf80f79
   }
 }

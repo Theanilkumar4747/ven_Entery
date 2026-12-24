@@ -1,4 +1,21 @@
+<<<<<<< HEAD
 node_modules
 playwright-report
 test-results
 allure-report
+=======
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+# Framework outputs
+/allure-results/
+/allure-report/
+/screenshots/
+.~lock.*
+>>>>>>> 7bef714ca739eb0124a4fddadbe68a744cf80f79
