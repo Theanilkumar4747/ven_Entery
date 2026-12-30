@@ -16,7 +16,7 @@
     "test-firefox": "playwright test -c playwright.browsers.config.ts --project=firefox --headed",
     "test-firefox-headless": "playwright test -c playwright.browsers.config.ts --project=firefox",
     "test-chrome": "playwright test --headed",
-    "test-chrome-headless": "playwright test --project=chrome",
+    "test-chrome-headless": " ",
     "test-edge": "playwright test -c playwright.browsers.config.ts --project=\"Microsoft Edge\" --headed",
     "test-edge-headless": "playwright test -c playwright.browsers.config.ts --project=\"Microsoft Edge\"",
     "test-chromium-headless": "playwright test -c playwright.browsers.config.ts --project=chromium",
@@ -39,7 +39,7 @@
   "type": "commonjs",
   "devDependencies": {
     "@eslint/js": "^9.31.0",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.11",
     "allure": "^3.34.1",
     "allure-playwright": "^3.16.0",

@@ -3,13 +3,13 @@ import ClientsPage from '../Pages/ClientsPage';
 import CandidateUploadPage from '../Pages/CandidateUploadPage';
 import CentersPage from '../Pages/CentersPage';
 import ClientDashboardPage from '../Pages/ClientDashboardPage';
-import DashBoardPage from '../Pages/DashBoardPage';
+import AdminDashboardPage from '../Pages/AdminDashboardPage';
 import ExamsPage from '../Pages/ExamsPage';
 import ExamCentersPage from '../Pages/ExamCentersPage';
 import ExamOperatorsPage from '../Pages/ExamOperatorsPage';
 import ExamSettingsPage from '../Pages/ExamSettingsPage';
 import CenterManagementPage from '../Pages/CenterManagementPage';
-import LoginPage from '../Pages/LoginPage';
+import LoginPage from '../Pages/PortalLoginPage';
 import MockManagementPage from '../Pages/MockManagementPage';
 import { testConfig } from '../config/test.config';
 import { MockBackend } from './mockBackend';
@@ -37,7 +37,7 @@ export type ExamAdminPages = {
 
 type CustomFixtures = {
   loginPage: LoginPage;
-  dashboardPage: DashBoardPage;
+  dashboardPage: AdminDashboardPage;
   clientsPage: ClientsPage;
   examsPage: ExamsPage;
   examAdmin: ExamAdminPages;
@@ -65,7 +65,7 @@ export const test = base.extend<CustomFixtures, WorkerFixtures>({
     await loginPage.openApplication();
     await use(loginPage);
   },
-  dashboardPage: async ({ page }, use) => use(new DashBoardPage(page)),
+  dashboardPage: async ({ page }, use) => use(new AdminDashboardPage(page)),
   clientsPage: async ({ page }, use) => use(new ClientsPage(page)),
   examsPage: async ({ page }, use) => use(new ExamsPage(page)),
   examAdmin: async ({ page }, use) => use({

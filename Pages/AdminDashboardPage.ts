@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import { testConfig } from '../config/test.config';
 import AdminListPage from './AdminListPage';
 
-class DashBoardPage extends AdminListPage {
+class AdminDashboardPage extends AdminListPage {
   constructor(page: Page) {
     super(page, /^Search by Exam/);
   }
@@ -21,4 +21,4 @@ class DashBoardPage extends AdminListPage {
   }
 }
 
-export default DashBoardPage;
+export default AdminDashboardPage;

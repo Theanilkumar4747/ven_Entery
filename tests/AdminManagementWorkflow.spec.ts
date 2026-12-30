@@ -2,13 +2,13 @@ import { getAdminCredentials, testConfig, type Credentials } from '../config/tes
 import { expect, test } from '../Helpers/fixtures';
 import { buildClient, buildExam } from '../Helpers/testData';
 import type ClientsPage from '../Pages/ClientsPage';
-import type DashBoardPage from '../Pages/DashBoardPage';
+import type AdminDashboardPage from '../Pages/AdminDashboardPage';
 import type ExamsPage from '../Pages/ExamsPage';
-import type LoginPage from '../Pages/LoginPage';
+import type LoginPage from '../Pages/PortalLoginPage';
 
 type Pages = {
   loginPage: LoginPage;
-  dashboardPage: DashBoardPage;
+  dashboardPage: AdminDashboardPage;
   clientsPage: ClientsPage;
   examsPage: ExamsPage;
 };
