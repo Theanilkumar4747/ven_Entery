@@ -4,22 +4,30 @@
   "description": "OMS Portal UI automation - Playwright, Page Object Model, Allure",
   "main": "index.js",
   "scripts": {
-<<<<<<< HEAD
-    "test": "npx playwright test",
-    "test-firefox": "npx playwright test -c playwright.browsers.config.ts --project firefox --headed",
-    "test-firefox-headless": "playwright test -c playwright.browsers.config.ts --project firefox",
-    "test-chrome": "npx playwright test --headed",
-    "test-chrome-headless": "playwright test --project chrome",
-    "test-edge": "npx playwright test -c playwright.browsers.config.ts --project \"Microsoft Edge\" --headed",
-    "test-edge-headless": "playwright test -c playwright.browsers.config.ts --project \"Microsoft Edge\"",
-    "test-chromium": "npx playwright test -c playwright.browsers.config.ts --project chromium --headed",
-    "test-chromium-headless": "playwright test -c playwright.browsers.config.ts --project chromium",
-    "test-webkit": "npx playwright test -c playwright.browsers.config.ts --project webkit --headed",
-    "test-webkit-headless": "playwright test -c playwright.browsers.config.ts --project webkit",
+    "test": "playwright test",
+    "test:ci": "playwright test --config=playwright.config.js --project=chromium tests/AdminExamModules.spec.ts tests/AdminManagementWorkflow.spec.ts tests/AdminNegativeScenarios.spec.ts tests/ClientPortalNegativeScenarios.spec.ts tests/ClientPortalWorkflow.spec.ts tests/ExamEditing.spec.ts tests/ListTools.spec.ts tests/PasswordFlows.spec.ts",
+    "test:dev": "cross-env ENV=dev playwright test",
+    "test:stage": "cross-env ENV=stage playwright test",
+    "test:prod": "cross-env ENV=prod playwright test",
+    "test:chromium": "playwright test -c playwright.browsers.config.ts --project=chromium",
+    "test:headed": "playwright test --project=chromium --headed --workers=1",
+    "test:exam": "cross-env ENV=stage playwright test tests/exam --project=chromium",
+    "test:exam:headed": "cross-env ENV=stage playwright test tests/exam --project=chromium --headed --workers=1",
+    "test-firefox": "playwright test -c playwright.browsers.config.ts --project=firefox --headed",
+    "test-firefox-headless": "playwright test -c playwright.browsers.config.ts --project=firefox",
+    "test-chrome": "playwright test --headed",
+    "test-chrome-headless": "playwright test --project=chrome",
+    "test-edge": "playwright test -c playwright.browsers.config.ts --project=\"Microsoft Edge\" --headed",
+    "test-edge-headless": "playwright test -c playwright.browsers.config.ts --project=\"Microsoft Edge\"",
+    "test-chromium-headless": "playwright test -c playwright.browsers.config.ts --project=chromium",
+    "test-webkit": "playwright test -c playwright.browsers.config.ts --project=webkit --headed",
+    "test-webkit-headless": "playwright test -c playwright.browsers.config.ts --project=webkit",
     "test-report": "allure run -- node node_modules/@playwright/test/cli.js test",
     "test-report-headless": "allure run -- node node_modules/@playwright/test/cli.js test",
     "report-open": "allure open --host 127.0.0.1 allure-report",
-    "debug-ui": "npx playwright test --project chrome --ui"
+    "allure:generate": "node scripts/allure.js generate",
+    "allure:open": "node scripts/allure.js open",
+    "debug-ui": "playwright test --project=chrome --ui"
   },
   "keywords": [
     "Playwright",
@@ -27,47 +35,23 @@
     "E2E"
   ],
   "author": "Anil Kumar",
-=======
-    "test": "playwright test",
-    "test:dev": "cross-env ENV=dev playwright test",
-    "test:stage": "cross-env ENV=stage playwright test",
-    "test:prod": "cross-env ENV=prod playwright test",
-    "test:chromium": "playwright test --project=chromium",
-    "test:headed": "playwright test --project=chromium --headed --workers=1",
-    "test:exam": "cross-env ENV=stage playwright test tests/exam --project=chromium",
-    "test:exam:headed": "cross-env ENV=stage playwright test tests/exam --project=chromium --headed --workers=1",
-    "allure:generate": "node scripts/allure.js generate",
-    "allure:open": "node scripts/allure.js open",
-    "test:stage:report": "npm run test:stage & npm run allure:generate"
-  },
-  "keywords": [],
-  "author": "",
->>>>>>> 7bef714ca739eb0124a4fddadbe68a744cf80f79
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
-<<<<<<< HEAD
     "@eslint/js": "^9.31.0",
-    "@playwright/test": "^1.54.1",
-    "@types/node": "^20.11.5",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
     "allure": "^3.34.1",
-    "allure-playwright": "~3.11.1",
+    "allure-playwright": "^3.16.0",
+    "cross-env": "^10.1.0",
     "eslint": "^9.31.0",
     "globals": "^16.3.0",
     "typescript-eslint": "^8.38.0"
   },
   "dependencies": {
-    "dotenv": "^16.3.2",
-    "playwright": "^1.43.0"
-=======
-    "@playwright/test": "^1.65.2",
-    "@types/node": "^26.6.11",
-    "allure": "^3.33.0",
-    "allure-playwright": "^3.16.0",
-    "cross-env": "^10.1.0",
     "csv-parse": "^7.0.3",
     "csv-stringify": "^6.9.0",
-    "dotenv": "^18.0.10"
->>>>>>> 7bef714ca739eb0124a4fddadbe68a744cf80f79
+    "dotenv": "^18.0.10",
+    "playwright": "^1.65.2"
   }
 }

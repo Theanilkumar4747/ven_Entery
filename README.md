@@ -70,3 +70,13 @@ Dates as above; times as 09:00, 14:30 or 02:30 PM.
 If the Date & Shifts screen uses different wording
 Edit only LABELS / BUTTONS at the top of pages/DateShiftsPage.js (each label lists accepted alternatives).
 Fields are found by their visible label text, so markup changes rarely break them.
+
+CI
+GitHub Actions runs the mocked TypeScript Playwright suite on pushes and pull requests to `main`.
+It uses Chromium and does not run the CSV-driven live login tests or tests requiring real credentials.
+Run the same suite locally with `npm run test:ci`.
+
+The workflow also runs daily at 3 PM IST and emails each run's status to `anil@vensysco.in`.
+Configure repository Actions secrets `SMTP_SERVER`, `SMTP_USERNAME`, and `SMTP_PASSWORD`.
+Optionally set `SMTP_PORT` (defaults to 587; port 465 uses SSL) and `SMTP_FROM`.
+Email is skipped for pull requests from forks because GitHub does not expose repository secrets to them.
